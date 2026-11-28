@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { api, errMsg } from "@/lib/api";
 import { BudgetInputs, draftToBudgets, type BudgetDraft } from "./BudgetInputs";
 import { Segmented } from "./Segmented";
+import { DateRange } from "./DateRange";
 import type { Cur } from "@/lib/money";
 
 type Initial = { id?: string; name?: string; destination?: string | null; startDate?: string | null; endDate?: string | null; currency?: Cur; budgets?: Record<string, number> };
@@ -40,15 +41,13 @@ export function TripForm({ initial, onDone, onCancel }: { initial?: Initial; onD
     <form onSubmit={submit}>
       <h2 id="trip-form-t">{editing ? "Editar viaje" : "Nuevo viaje"}</h2>
       <p className="sub">{editing ? "Cambiá fechas y presupuesto cuando quieras." : "Ponele nombre, fechas y cuánto piensan gastar en cada cosa."}</p>
-      <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-2.5">
+      <div className="frow">
         <div><label className="label" htmlFor="t-name">Nombre</label><input id="t-name" className="input" data-autofocus maxLength={40} required placeholder="Escapada al sur" value={name} onChange={(e) => setName(e.target.value)} /></div>
         <div><label className="label" htmlFor="t-dest">Destino</label><input id="t-dest" className="input" maxLength={40} placeholder="Bariloche" value={dest} onChange={(e) => setDest(e.target.value)} /></div>
       </div>
-      <div className="grid grid-cols-2 gap-2.5">
-        <div><label className="label" htmlFor="t-s">Ida</label><input id="t-s" className="input" type="date" value={start} onChange={(e) => setStart(e.target.value)} /></div>
-        <div><label className="label" htmlFor="t-e">Vuelta</label><input id="t-e" className="input" type="date" min={start || undefined} value={end} onChange={(e) => setEnd(e.target.value)} /></div>
-      </div>
-      <div className="flex items-center justify-between mt-4 mb-2">
+      <span className="label">Fechas</span>
+      <DateRange start={start || null} end={end || null} onChange={(s, e) => { setStart(s ?? ""); setEnd(e ?? ""); }} />
+      <div className="flex flex-wrap items-center justify-between gap-2 mt-4 mb-2">
         <span className="label" style={{ margin: 0 }}>Presupuesto por categoría</span>
         <Segmented label="Moneda del presupuesto" value={cur} onChange={setCur} options={[{ value: "ARS", label: "$" }, { value: "USD", label: "US$" }]} />
       </div>

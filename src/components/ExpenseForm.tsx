@@ -62,17 +62,17 @@ export function ExpenseForm({ tripId, members, meId, rate, onDone, onCancel }: {
       <h2 id="exp-t">Nuevo gasto</h2>
       <label className="label" htmlFor="e-desc">Descripción</label>
       <input id="e-desc" className="input" data-autofocus required maxLength={60} placeholder="Cena en el centro" value={desc} onChange={(e) => setDesc(e.target.value)} />
-      <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-2.5">
+      <div className="frow keep">
         <div><label className="label" htmlFor="e-amt">Monto</label><input id="e-amt" className="input" type="number" min="0.01" step="0.01" inputMode="decimal" required placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
         <div><span className="label">Moneda</span><Segmented fill label="Moneda del gasto" value={cur} onChange={setCur} options={[{ value: "ARS", label: "$" }, { value: "USD", label: "US$" }]} /></div>
       </div>
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="frow">
         <Select label="Pagó" value={payer} onChange={setPayer} options={members.map((m) => ({ value: m.id, label: m.id === meId ? `${m.name} (vos)` : m.name }))} />
         <Select label="Categoría" value={cat} onChange={setCat} options={CATEGORY_KEYS.map((k) => ({ value: k, label: CATEGORIES[k].label, icon: <Icon d={CATEGORIES[k].icon} size={16} /> }))} />
       </div>
-      <div className="grid grid-cols-2 gap-2.5">
+      <div className="frow">
         <Select label="Cuotas" value={cuotas} onChange={setCuotas} options={CUOTAS} />
-        {n > 1 ? <Select label="Primera cuota" value={first} onChange={setFirst} options={monthOptions()} /> : <div />}
+        {n > 1 && <Select label="Primera cuota" value={first} onChange={setFirst} options={monthOptions()} />}
       </div>
       {members.length > 1 && (
         <>
