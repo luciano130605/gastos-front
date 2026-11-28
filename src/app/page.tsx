@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getMe } from "@/lib/server-api";
+import { getMeSafe as getMe } from "@/lib/server-api";
 import { Brand } from "@/components/Brand";
 import { Icon, ICONS } from "@/components/Icon";
 

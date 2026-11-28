@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getMe } from "@/lib/server-api";
+import { getMeSafe as getMe } from "@/lib/server-api";
 import { Brand } from "@/components/Brand";
 import { LoginForm } from "@/components/LoginForm";
 
