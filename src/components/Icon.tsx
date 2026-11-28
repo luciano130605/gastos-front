@@ -25,4 +25,6 @@ export const ICONS = {
   key: "M15 7a4 4 0 1 1-3.9 4.9L4 19v-3h3v-3h3l1.1-1.1A4 4 0 0 1 15 7z",
   back: "M15 18l-6-6 6-6",
   mail: "M4 6h16v12H4zM4 7l8 6 8-6",
+  copy: "M9 9h11v11H9zM5 15H4V4h11v1",
+  share: "M12 3v12M7 8l5-5 5 5M5 13v7h14v-7",
 };

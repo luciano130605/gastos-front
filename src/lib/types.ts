@@ -18,10 +18,13 @@ export type TripDetail = {
     payerId: string; splitAmong: string[]; installments: number; firstInstallment: string; createdAt: string;
   }[];
   payments: { id: string; fromId: string; toId: string; amountArs: number; createdAt: string }[];
-  invites: { id: string; email: string; createdAt: string }[];
+  invites: { id: string; email: string; code: string; url: string; createdAt: string }[];
+  shareLink: ShareLink | null;
 };
 
+export type ShareLink = { id: string; code: string; url: string; expiresAt: string };
+
 export type InvitePreview = {
-  valid: boolean; email: string; invitedBy: string; tripId: string | null;
+  valid: boolean; email: string | null; invitedBy: string; tripId: string | null;
   trip: { name: string; destination: string | null; startDate: string | null; endDate: string | null };
 };

@@ -311,3 +311,17 @@ html, body { max-width: 100%; overflow-x: clip; }
   .fab { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 400px) { .dr-field b { font-size: 13.5px; } .dr-field { padding: 8px; } }
+
+/* ---------- invitar ---------- */
+.inv { margin-top: 16px; padding-top: 16px; border-top: 1.5px solid var(--line); }
+.inv-code { margin: 14px 0 12px; background: var(--on); color: var(--lime); border-radius: 18px; padding: 16px 18px; display: flex; flex-direction: column; gap: 2px; }
+.inv-code .lbl { color: #eef2e4; }
+.inv-code b { font: 800 clamp(28px, 7vw, 36px)/1.1 var(--display); letter-spacing: .08em; }
+.inv-url { font-size: 13px; color: #eef2e4aa; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inv-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.inv-acts .btn { flex: 1 1 130px; }
+.inv-acts .btn.l { flex-basis: 100%; }
+.inv-note { font-size: 13px; color: var(--mute); margin: 10px 0 0; }
+.inv-sent { margin-top: 12px; padding: 12px 14px; background: var(--soft); border-radius: 14px; font-size: 14px; }
+.linkish { border: 0; background: none; padding: 0; color: var(--ink); font-weight: 600; text-decoration: underline; font-size: inherit; }
+@media (max-width: 600px) { .hide-sm { display: none; } }

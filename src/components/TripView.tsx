@@ -17,6 +17,7 @@ import { ExpenseForm } from "./ExpenseForm";
 import { TripForm } from "./TripForm";
 import { Icon, ICONS, PlaneSolid } from "./Icon";
 import { useToast } from "./Toast";
+import { InvitePanel, copyText } from "./InvitePanel";
 
 export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string; rates: Rates }) {
   const router = useRouter();
@@ -25,7 +26,6 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
   const [rateType, setRateType] = useState<RateType>(isRateType(trip.rateType) ? trip.rateType : "blue");
   const [modal, setModal] = useState<null | "expense" | "edit" | "delete">(null);
   const [q, setQ] = useState("");
-  const [email, setEmail] = useState("");
   const [pending, start] = useTransition();
 
   const rate = rates.values[rateType];
@@ -86,14 +86,6 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
     run(() => api(T, { method: "PATCH", body: { rateType: r } }));
   };
 
-  const invite = (e: React.FormEvent) => {
-    e.preventDefault();
-    const mail = email.trim();
-    start(async () => {
-      try { await api(`${T}/invites`, { body: { email: mail } }); router.refresh(); toast(`Invitación enviada a ${mail}`); setEmail(""); }
-      catch (e) { toast(errMsg(e), true); }
-    });
-  };
 
   return (
     <main className="wrap" style={{ paddingBottom: 110 }}>
@@ -238,7 +230,7 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
         {/* ---------- viajeros ---------- */}
         <section className="card">
           <h2>Viajeros</h2>
-          <p className="sub">Les llega un mail con un link para sumarse y un código, y eligen cuál usar.</p>
+          <p className="sub">Quiénes están en el viaje y a quiénes invitaste.</p>
           {trip.members.map((m) => (
             <div className="ph" key={m.id}>
               <span className="av" style={{ background: "var(--lime)", color: "var(--on)" }}>{m.name[0]?.toUpperCase()}</span>
@@ -253,14 +245,12 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
             <div className="ph" key={i.id}>
               <span className="av pend" style={{ borderColor: "var(--ink)", color: "var(--ink)" }}>{i.email[0]?.toUpperCase()}</span>
               <div className="grow"><b>{i.email}</b><p>Invitado el {shortDate(i.createdAt)}</p></div>
-              <button className="btn o sm" disabled={pending} onClick={() => run(() => api(`${T}/invites`, { body: { email: i.email } }), "Invitación reenviada")}>Reenviar</button>
+              <button className="btn o sm" onClick={async () => toast((await copyText(i.url)) ? "Link copiado" : "No se pudo copiar")}>Copiar link</button>
+              <button className="btn o sm hide-sm" disabled={pending} onClick={() => run(() => api(`${T}/invites`, { body: { email: i.email } }), "Invitación reenviada")}>Reenviar</button>
               <button className="x" aria-label={`Cancelar invitación a ${i.email}`} disabled={pending} onClick={() => run(() => del(`/invites/${i.id}`), "Invitación cancelada")}>×</button>
             </div>
           ))}
-          <form onSubmit={invite} className="flex flex-wrap gap-2 mt-4">
-            <input className="input" style={{ flex: "1 1 220px" }} type="email" required placeholder="mail@ejemplo.com" aria-label="Mail de quien querés invitar" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <button className="btn" disabled={pending}><Icon d={ICONS.mail} /> Invitar</button>
-          </form>
+          <InvitePanel trip={trip} />
           {isOwner && (
             <div className="flex justify-end mt-6">
               <button className="btn o sm" style={{ color: "var(--neg)", borderColor: "var(--line)" }} onClick={() => setModal("delete")}>Borrar viaje</button>
