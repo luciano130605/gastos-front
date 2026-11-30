@@ -5,6 +5,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Viaje en cuentas",
   description: "Presupuesto, gastos y cuentas claras para viajar juntos.",
+  applicationName: "Viaje en cuentas",
+  appleWebApp: { capable: true, title: "Viajes", statusBarStyle: "default" },
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#c8f23a" };
 

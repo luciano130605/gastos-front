@@ -136,8 +136,8 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
         <div className="stub">
           <div className="gauge">
             <svg viewBox="0 0 100 100" aria-hidden="true">
-              <circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff33" strokeWidth="10" />
-              <circle cx="50" cy="50" r="42" fill="none" stroke={gaugeRed ? "#ffb27a" : "#ffffff"} strokeWidth="10" strokeLinecap="round"
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#14160f22" strokeWidth="10" />
+              <circle cx="50" cy="50" r="42" fill="none" stroke={gaugeRed ? "#d23b2f" : "#14160f"} strokeWidth="10" strokeLinecap="round"
                 strokeDasharray={`${(Math.min(100, gaugePct) / 100) * 263.9} 264`} opacity={gaugePct > 0 ? 1 : 0} />
             </svg>
             <div><b>{budgetArs ? `${Math.round(gaugePct)}%` : "—"}</b><small>{tab === "ahorro" ? "juntado" : "del presupuesto"}</small></div>

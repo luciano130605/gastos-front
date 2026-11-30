@@ -4,8 +4,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Icon, ICONS } from "./Icon";
 
 /**
- * Módulo que se pliega: el título siempre visible, el contenido se achica con un toque.
- * Recuerda si estaba abierto o cerrado en este navegador.
+ * Módulo que se pliega con animación: el título siempre visible, el contenido se achica
+ * y se agranda con un toque. Recuerda si estaba abierto o cerrado en este navegador.
  */
 export function Fold({ id, title, sub, summary, actions, children, style }: {
   id: string; title: string; sub?: ReactNode; summary?: ReactNode; actions?: ReactNode; children: ReactNode; style?: React.CSSProperties;
@@ -22,19 +22,21 @@ export function Fold({ id, title, sub, summary, actions, children, style }: {
     });
   };
   return (
-    <section className={`card${open ? "" : " closed"}`} style={style}>
+    <section className="card fold-card" data-open={open} style={style}>
       <div className="card-h">
         <div className="t" onClick={toggle} style={{ cursor: "pointer" }}>
           <h2>{title}</h2>
-          {open && sub && <div className="sub">{sub}</div>}
+          {sub && <div className="sub fold-sub">{sub}</div>}
         </div>
-        {!open && summary && <span className="card-sum">{summary}</span>}
-        {open && actions}
+        {summary && <span className="card-sum" aria-hidden={open}>{summary}</span>}
+        {actions && <div className="fold-actions">{actions}</div>}
         <button type="button" className="fold" aria-expanded={open} aria-label={open ? `Achicar ${title}` : `Abrir ${title}`} onClick={toggle}>
           <Icon d={ICONS.chev} size={16} />
         </button>
       </div>
-      {open && <div className="card-b">{children}</div>}
+      <div className="card-b" aria-hidden={!open} inert={!open}>
+        <div className="card-in">{children}</div>
+      </div>
     </section>
   );
 }

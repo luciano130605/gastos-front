@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#c8f23a"/><path transform="translate(4 4)" fill="#14160f" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#c8f23a"/>
+  <!-- pasaje: rectángulo con muescas a los costados y línea punteada -->
+  <g transform="translate(256 256) rotate(-12) translate(-256 -256)">
+    <path fill="#14160f" d="M120 150h272a28 28 0 0 1 28 28v52a26 26 0 0 0 0 52v52a28 28 0 0 1-28 28H120a28 28 0 0 1-28-28v-52a26 26 0 0 0 0-52v-52a28 28 0 0 1 28-28z"/>
+    <line x1="330" y1="168" x2="330" y2="344" stroke="#c8f23a" stroke-width="8" stroke-linecap="round" stroke-dasharray="2 20"/>
+    <!-- avión -->
+    <g transform="translate(212 256) rotate(90) scale(5.2) translate(-12 -12)">
+      <path fill="#c8f23a" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/>
+    </g>
+    <!-- moneda en el talón -->
+    <circle cx="376" cy="256" r="22" fill="none" stroke="#c8f23a" stroke-width="9"/>
+  </g>
+</svg>
