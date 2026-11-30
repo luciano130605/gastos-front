@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { MoneyInput } from "./MoneyInput";
 import { useRouter } from "next/navigation";
 import { api, errMsg } from "@/lib/api";
 import { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from "@/lib/categories";
@@ -63,7 +64,7 @@ export function ExpenseForm({ tripId, members, meId, rate, onDone, onCancel }: {
       <label className="label" htmlFor="e-desc">Descripción</label>
       <input id="e-desc" className="input" data-autofocus required maxLength={60} placeholder="Cena en el centro" value={desc} onChange={(e) => setDesc(e.target.value)} />
       <div className="frow keep">
-        <div><label className="label" htmlFor="e-amt">Monto</label><input id="e-amt" className="input" type="number" min="0.01" step="0.01" inputMode="decimal" required placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
+        <div><label className="label" htmlFor="e-amt">Monto</label><MoneyInput id="e-amt" required placeholder="0" value={amount} onChange={setAmount} /></div>
         <div><span className="label">Moneda</span><Segmented fill label="Moneda del gasto" value={cur} onChange={setCur} options={[{ value: "ARS", label: "$" }, { value: "USD", label: "US$" }]} /></div>
       </div>
       <div className="frow">

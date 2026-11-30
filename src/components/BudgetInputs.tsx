@@ -1,6 +1,7 @@
 "use client";
 
 import { CATEGORIES, CATEGORY_KEYS, type CategoryKey } from "@/lib/categories";
+import { MoneyInput } from "./MoneyInput";
 import { fmtIn, type Cur } from "@/lib/money";
 import { Icon } from "./Icon";
 
@@ -17,9 +18,9 @@ export function BudgetInputs({ value, onChange, currency }: { value: BudgetDraft
         {CATEGORY_KEYS.map((k) => (
           <label className="bi" key={k}>
             <span><Icon d={CATEGORIES[k].icon} size={16} />{CATEGORIES[k].label}</span>
-            <input
-              type="number" min="0" step="1" inputMode="numeric" placeholder="0" value={value[k] ?? ""}
-              onChange={(e) => onChange({ ...value, [k]: e.target.value })} aria-label={`Presupuesto para ${CATEGORIES[k].label}`}
+            <MoneyInput
+              className="" decimals={0} placeholder="0" value={value[k] ?? ""}
+              onChange={(raw) => onChange({ ...value, [k]: raw })} aria-label={`Presupuesto para ${CATEGORIES[k].label}`}
             />
           </label>
         ))}

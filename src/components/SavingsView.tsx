@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { MoneyInput } from "./MoneyInput";
 import { useRouter } from "next/navigation";
 import type { Placement, PlacementKind, TripDetail, Yields } from "@/lib/types";
 import { api, errMsg } from "@/lib/api";
@@ -171,7 +172,7 @@ function Planner({ trip, yields, defaultAmount, goal, juntado, onPick }: {
       <div className="frow">
         <div>
           <label className="label" htmlFor="pl-m">Monto en pesos</label>
-          <input id="pl-m" className="input" type="number" inputMode="numeric" min="0" placeholder="0" value={monto} onChange={(e) => setMonto(e.target.value)} />
+          <MoneyInput id="pl-m" decimals={0} placeholder="0" value={monto} onChange={setMonto} />
         </div>
         <div>
           <label className="label" htmlFor="pl-tna">Tasa de caución que conseguís (opcional)</label>
@@ -242,7 +243,7 @@ function ContributionForm({ trip, meId, rate, onDone, onCancel }: { trip: TripDe
       <p className="sub">Plata que alguien puso para el pozo del viaje.</p>
       <Select label="Quién puso" value={member} onChange={setMember} options={trip.members.map((m) => ({ value: m.id, label: m.id === meId ? `${m.name} (vos)` : m.name }))} />
       <div className="frow keep">
-        <div><label className="label" htmlFor="ct-a">Monto</label><input id="ct-a" className="input" data-autofocus type="number" min="0.01" step="0.01" inputMode="decimal" required placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
+        <div><label className="label" htmlFor="ct-a">Monto</label><MoneyInput id="ct-a" data-autofocus required placeholder="0" value={amount} onChange={setAmount} /></div>
         <div><span className="label">Moneda</span><Segmented fill label="Moneda del aporte" value={cur} onChange={setCur} options={[{ value: "ARS", label: "$" }, { value: "USD", label: "US$" }]} /></div>
       </div>
       <label className="label" htmlFor="ct-n">Nota (opcional)</label>
@@ -299,7 +300,7 @@ function PlacementForm({ tripId, initial, onDone, onCancel }: { tripId: string; 
         <div><label className="label" htmlFor="pl-w">Dónde</label><input id="pl-w" className="input" maxLength={40} placeholder="IOL, Banco Nación…" value={where} onChange={(e) => setWhere(e.target.value)} /></div>
       </div>
       <div className="frow keep">
-        <div><label className="label" htmlFor="pl-a">Monto en pesos</label><input id="pl-a" className="input" data-autofocus type="number" min="1" inputMode="numeric" required placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} /></div>
+        <div><label className="label" htmlFor="pl-a">Monto en pesos</label><MoneyInput id="pl-a" data-autofocus decimals={0} required placeholder="0" value={amount} onChange={setAmount} /></div>
         <div><label className="label" htmlFor="pl-t2">TNA %</label><input id="pl-t2" className="input" type="number" min="0" step="0.01" inputMode="decimal" placeholder={kind === "efectivo" ? "—" : "Ej. 24"} disabled={kind === "efectivo"} value={tna} onChange={(e) => setTna(e.target.value)} /></div>
       </div>
       <span className="label">{hasEnd ? "Desde y vencimiento" : "Desde"}</span>
@@ -329,7 +330,7 @@ function CloseForm({ tripId, p, onDone, onCancel }: { tripId: string; p: Placeme
       <h2 id="cl-t">¿Cuánto volvió?</h2>
       <p className="sub">{KIND_LABEL[p.kind]}{p.where ? ` en ${p.where}` : ""}: pusieron {fmtIn(p.amount, "ARS")}. Poné lo que te acreditaron en total, ya con comisiones.</p>
       <label className="label" htmlFor="cl-v">Monto final</label>
-      <input id="cl-v" className="input" data-autofocus type="number" min="0" inputMode="numeric" value={final} onChange={(e) => setFinal(e.target.value)} />
+      <MoneyInput id="cl-v" data-autofocus decimals={0} value={final} onChange={setFinal} />
       <div className="btot" style={{ fontWeight: 500, fontSize: 15 }}><span>Ganancia</span><b className={v - p.amount >= 0 ? "pos" : "neg"}>{fmtIn(v - p.amount, "ARS")}</b></div>
       {err && <p className="err">{err}</p>}
       <div className="sheet-acts">
