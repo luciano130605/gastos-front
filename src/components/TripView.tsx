@@ -18,13 +18,18 @@ import { TripForm } from "./TripForm";
 import { Icon, ICONS, PlaneSolid } from "./Icon";
 import { useToast } from "./Toast";
 import { InvitePanel, copyText } from "./InvitePanel";
+import { SavingsView } from "./SavingsView";
+import { savingsSummary } from "@/lib/savings";
 
 export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string; rates: Rates }) {
   const router = useRouter();
   const toast = useToast();
   const [view, setView] = useState<Cur>("ARS");
   const [rateType, setRateType] = useState<RateType>(isRateType(trip.rateType) ? trip.rateType : "blue");
-  const [modal, setModal] = useState<null | "expense" | "edit" | "delete">(null);
+  const [modal, setModal] = useState<null | "expense" | "edit" | "delete" | "contribute">(null);
+  const [tab, setTab] = useState<"ahorro" | "gastos">(() =>
+    trip.startDate && new Date(`${trip.startDate}T00:00`).getTime() > Date.now() && trip.expenses.length === 0 ? "ahorro" : "gastos",
+  );
   const [q, setQ] = useState("");
   const [pending, start] = useTransition();
 
@@ -63,6 +68,9 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
   }, [trip, rate]);
 
   const { b, transfers, spent, budgetArs, cats } = calc;
+  const sav = savingsSummary(trip, rate);
+  const gaugePct = tab === "ahorro" ? sav.pct : budgetArs ? (spent / budgetArs) * 100 : 0;
+  const gaugeRed = tab === "gastos" && gaugePct > 100;
   const pct = budgetArs ? (spent / budgetArs) * 100 : 0;
   const left = budgetArs - spent;
   const days = trip.startDate ? Math.ceil((new Date(`${trip.startDate}T00:00`).getTime() - Date.now()) / 864e5) : null;
@@ -128,18 +136,26 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
           <div className="gauge">
             <svg viewBox="0 0 100 100" aria-hidden="true">
               <circle cx="50" cy="50" r="42" fill="none" stroke="#14160f22" strokeWidth="10" />
-              <circle cx="50" cy="50" r="42" fill="none" stroke={pct > 100 ? "#d23b2f" : "#14160f"} strokeWidth="10" strokeLinecap="round"
-                strokeDasharray={`${(Math.min(100, pct) / 100) * 263.9} 264`} opacity={pct > 0 ? 1 : 0} />
+              <circle cx="50" cy="50" r="42" fill="none" stroke={gaugeRed ? "#d23b2f" : "#14160f"} strokeWidth="10" strokeLinecap="round"
+                strokeDasharray={`${(Math.min(100, gaugePct) / 100) * 263.9} 264`} opacity={gaugePct > 0 ? 1 : 0} />
             </svg>
-            <div><b>{budgetArs ? `${Math.round(pct)}%` : "—"}</b><small>del presupuesto</small></div>
+            <div><b>{budgetArs ? `${Math.round(gaugePct)}%` : "—"}</b><small>{tab === "ahorro" ? "juntado" : "del presupuesto"}</small></div>
           </div>
           <p style={{ margin: "12px 0 0", fontWeight: 500 }}>
-            {budgetArs ? <><b className="u">{f(spent)}</b> de {f(budgetArs)}</> : "Todavía no hay presupuesto."}
+            {budgetArs ? <><b className="u">{f(tab === "ahorro" ? sav.juntado : spent)}</b> de {f(budgetArs)}</> : "Todavía no hay presupuesto."}
           </p>
           <button className="btn sm mt-3" onClick={() => setModal("edit")}>Editar viaje y presupuesto</button>
         </div>
       </section>
 
+      <div className="tabs" role="tablist" aria-label="Secciones del viaje">
+        <button role="tab" aria-selected={tab === "ahorro"} onClick={() => setTab("ahorro")}>Ahorro<small>Antes del viaje</small></button>
+        <button role="tab" aria-selected={tab === "gastos"} onClick={() => setTab("gastos")}>Gastos<small>Durante el viaje</small></button>
+      </div>
+
+      {tab === "ahorro" ? (
+        <SavingsView trip={trip} meId={meId} rate={rate} view={view} contributeOpen={modal === "contribute"} onContributeClose={() => setModal(null)} />
+      ) : (<>
       {/* ---------- kpis ---------- */}
       <div className="kpis">
         <div className="kpi"><span>Presupuesto</span><b>{budgetArs ? f(budgetArs) : "—"}</b><i>{budgetArs ? f(budgetArs, view === "ARS" ? "USD" : "ARS") : "Sin cargar"}</i></div>
@@ -195,9 +211,11 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
           )}
         </section>
       </div>
+      </>)}
 
-      <div className="cols">
+      <div className={tab === "gastos" ? "cols" : "cols one"}>
         {/* ---------- movimientos ---------- */}
+        {tab === "gastos" && (
         <section className="card">
           <div className="flex flex-wrap items-start justify-between gap-2.5">
             <div><h2>Movimientos</h2><p className="sub">Gastos y pagos de todos.</p></div>
@@ -227,6 +245,7 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
           })()) : <div className="empty">{q ? "Sin resultados." : "Todavía no hay gastos. Tocá \"+ Gasto\" para cargar el primero."}</div>}
         </section>
 
+        )}
         {/* ---------- viajeros ---------- */}
         <section className="card">
           <h2>Viajeros</h2>
@@ -259,7 +278,7 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
         </section>
       </div>
 
-      <button className="btn l fab" onClick={() => setModal("expense")}><Icon d={ICONS.plus} /> Gasto</button>
+      <button className="btn l fab" onClick={() => setModal(tab === "ahorro" ? "contribute" : "expense")}><Icon d={ICONS.plus} /> {tab === "ahorro" ? "Aporte" : "Gasto"}</button>
 
       <Modal open={modal === "expense"} onClose={() => setModal(null)} labelledBy="exp-t">
         <ExpenseForm tripId={trip.id} members={trip.members} meId={meId} rate={rate}

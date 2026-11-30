@@ -20,6 +20,24 @@ export type TripDetail = {
   payments: { id: string; fromId: string; toId: string; amountArs: number; createdAt: string }[];
   invites: { id: string; email: string; code: string; url: string; createdAt: string }[];
   shareLink: ShareLink | null;
+  contributions: Contribution[];
+  placements: Placement[];
+};
+
+export type Contribution = { id: string; memberId: string; amount: number; currency: Cur; rate: number; note: string | null; date: string };
+export type PlacementKind = "caucion" | "fci" | "plazo_fijo" | "cuenta" | "efectivo";
+export type Placement = {
+  id: string; kind: PlacementKind; where: string | null; amount: number; tna: number | null;
+  startDate: string; endDate: string | null; finalAmount: number | null; closedAt: string | null;
+};
+
+/** GET /api/yields: tasas del día (TNA %) */
+export type Yields = {
+  updatedAt: string;
+  cauciones: { plazo: number; tna: number; fecha: string }[];
+  fci: { nombre: string; administradora: string; tna: number; liquidacionDias: number }[];
+  plazoFijo: { entidad: string; tna: number }[];
+  errors: string[];
 };
 
 export type ShareLink = { id: string; code: string; url: string; expiresAt: string };

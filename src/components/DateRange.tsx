@@ -29,8 +29,8 @@ const addDays = (s: string, n: number) => {
  * se toca la ida y después la vuelta. Teclado: flechas mueven el día, Enter elige, Esc cierra.
  */
 export function DateRange({
-  start, end, onChange,
-}: { start: string | null; end: string | null; onChange: (start: string | null, end: string | null) => void }) {
+  start, end, onChange, labels = ["Ida", "Vuelta"],
+}: { start: string | null; end: string | null; onChange: (start: string | null, end: string | null) => void; labels?: [string, string] }) {
   const [open, setOpen] = useState(false);
   const [picking, setPicking] = useState<"start" | "end">("start");
   const [view, setView] = useState(() => {
@@ -102,23 +102,23 @@ export function DateRange({
     <div className="dr" ref={root}>
       <div className="dr-fields">
         <button type="button" className="dr-field" aria-expanded={open && picking === "start"} data-on={open && picking === "start"} onClick={() => openAt("start")}>
-          <span className="lbl">Ida</span>
+          <span className="lbl">{labels[0]}</span>
           <b className={start ? "" : "muted"}>{label(start) ?? "Elegir"}</b>
         </button>
         <span className="dr-arrow" aria-hidden="true"><Icon d={ICONS.pay} size={16} /></span>
         <button type="button" className="dr-field" aria-expanded={open && picking === "end"} data-on={open && picking === "end"} onClick={() => openAt("end")}>
-          <span className="lbl">Vuelta</span>
+          <span className="lbl">{labels[1]}</span>
           <b className={end ? "" : "muted"}>{label(end) ?? "Elegir"}</b>
         </button>
       </div>
       {open && (
-        <div className="dr-pop" role="dialog" aria-label={picking === "start" ? "Elegí la fecha de ida" : "Elegí la fecha de vuelta"} onKeyDown={onKey}>
+        <div className="dr-pop" role="dialog" aria-label={`Elegí la fecha: ${picking === "start" ? labels[0] : labels[1]}`} onKeyDown={onKey}>
           <div className="dr-head">
             <button type="button" className="x" aria-label="Mes anterior" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))}><Icon d={ICONS.back} size={16} /></button>
             <b>{monthTitle(view)}</b>
             <button type="button" className="x" aria-label="Mes siguiente" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() + 1, 1))} style={{ transform: "scaleX(-1)" }}><Icon d={ICONS.back} size={16} /></button>
           </div>
-          <p className="dr-hint">{picking === "start" ? "Tocá el día de ida" : "Ahora tocá el día de vuelta"}</p>
+          <p className="dr-hint">{picking === "start" ? `Tocá el día: ${labels[0].toLowerCase()}` : `Ahora tocá el día: ${labels[1].toLowerCase()}`}</p>
           <div className="dr-grid" ref={grid} role="grid" onMouseLeave={() => setHover(null)}>
             {DOW.map((d, i) => <span key={i} className="dr-dow">{d}</span>)}
             {days.map((d, i) => d ? (
