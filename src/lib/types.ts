@@ -43,6 +43,16 @@ export type Yields = {
     fci: { nombre: string; administradora: string; tna: number; liquidacionDias: number }[];
     cuentas: { entidad: string; tna: number; tope: number }[];
   };
+  billeteras?: { usd: Wallet[]; ars: Wallet[] };
+};
+
+export type Wallet = { entidad: string; moneda: string; tna: number; fecha: string };
+
+/** GET /api/iol/rates: tasas desde la cuenta IOL del usuario */
+export type IolRates = {
+  updatedAt: string;
+  cauciones: { plazo: number; tna: number; moneda: Cur; neta: number }[];
+  fci: { nombre: string; simbolo: string; tna: number; moneda: Cur; rescate: string }[];
 };
 
 export type IolStatus = { connected: boolean; username?: string; since?: string };

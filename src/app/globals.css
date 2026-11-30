@@ -400,3 +400,10 @@ html, body { max-width: 100%; overflow-x: clip; }
 /* ---------- celular: nada se sale de la pantalla ---------- */
 html, body { max-width: 100%; overflow-x: clip; }
 .sheet { overflow-x: hidden; }
+
+/* módulos lado a lado: cada uno con su alto (si uno se achica, el otro no lo estira) */
+.cols { align-items: start; }
+/* mientras está abierto, el contenido puede desbordar (selects, calendario); al animar se recorta */
+.fold-card[data-open="true"] .card-in { animation: fold-visible .36s forwards; }
+@keyframes fold-visible { 0%, 99% { overflow: hidden; } 100% { overflow: visible; } }
+@media (prefers-reduced-motion: reduce) { .fold-card[data-open="true"] .card-in { overflow: visible; } }
