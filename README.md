@@ -37,3 +37,7 @@ Se lee al compilar: si la cambiás, hacé un Redeploy.
 - Landing, login con link mágico, inicio con *Crear viaje* o *Unirme con código*.
 - Pasaje del viaje con el % del presupuesto usado, presupuesto por categoría, quién le debe a quién, movimientos y viajeros.
 - Select, modal (bloquea el scroll del fondo y atrapa el foco) y toasts hechos a mano, sin librerías de UI.
+
+## Ramas y cómo contribuir
+
+`main` es producción (se despliega solo), `develop` es integración y cada cambio va en su rama (`feat/…`, `fix/…`, `chore/…`) con PR hacia `develop`. Commits con Conventional Commits. Detalle en [CONTRIBUTING.md](CONTRIBUTING.md) y cambios en [CHANGELOG.md](CHANGELOG.md).
