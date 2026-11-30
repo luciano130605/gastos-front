@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import type { IolStatus, IolSummary, Placement, PlacementKind, TripDetail, Yields } from "@/lib/types";
+import type { IolRates, IolStatus, IolSummary, Placement, PlacementKind, TripDetail, Yields } from "@/lib/types";
 import { api, errMsg } from "@/lib/api";
 import { fmt, fmtIn, shortDate, type Cur } from "@/lib/money";
 import {
@@ -181,8 +181,17 @@ function Planner({ trip, yields, s, onPick }: {
   });
   const [hasta, setHasta] = useState<string | null>(() => (tripDay ? addDaysIso(tripDay, -1) : addDaysIso(nextFirstOfMonth(today), 30)));
   const [manual, setManual] = useState("");
+  const [iol, setIol] = useState<IolRates | null>(null);
+  useEffect(() => {
+    let alive = true;
+    api<IolStatus>("/iol")
+      .then((st) => (st.connected ? api<IolRates>("/iol/rates") : null))
+      .then((r) => alive && setIol(r && (r.cauciones.length || r.fci.length) ? r : null))
+      .catch(() => alive && setIol(null));
+    return () => { alive = false; };
+  }, []);
   const m = parseFloat(montos[cur]) || 0;
-  const opts = useMemo(() => (desde && hasta ? planOptions(m, desde, hasta, yields, cur, parseFloat(manual) || undefined) : []), [m, desde, hasta, yields, cur, manual]);
+  const opts = useMemo(() => (desde && hasta ? planOptions(m, desde, hasta, yields, cur, parseFloat(manual) || undefined, iol) : []), [m, desde, hasta, yields, cur, manual, iol]);
   const days = desde && hasta ? daysBetween(desde, hasta) : 0;
 
   return (
@@ -201,6 +210,7 @@ function Planner({ trip, yields, s, onPick }: {
       <span className="label">Desde y hasta</span>
       <DateRange labels={["La ponés", "La sacás"]} start={desde} end={hasta} onChange={(a, b) => { setDesde(a); setHasta(b); }} />
       {tripDay && <p className="inv-note">El viaje sale el {shortDate(tripDay)}: por defecto la sacás el día anterior.</p>}
+      {iol && <p className="inv-note"><span className="tag" style={{ marginLeft: 0, marginRight: 6 }}>IOL</span>Caución y FCI con las tasas de tu cuenta de IOL.</p>}
 
       {!yields ? <div className="empty">Buscando las tasas del día…</div>
         : !m || days <= 0 ? <div className="empty">Poné un monto y las fechas.</div>
@@ -225,7 +235,7 @@ function Planner({ trip, yields, s, onPick }: {
         )}
       <p className="inv-note">
         {days > 0 ? `${days} días corridos. ` : ""}Interés simple, sin comisiones ni impuestos. Las tasas cambian todos los días y no son una recomendación de inversión.
-        Fuente: ArgentinaDatos (cauciones, FCI de la CNV, plazos fijos y cuentas informados al BCRA){yields?.updatedAt ? ` · ${new Date(yields.updatedAt).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : ""}.
+        Fuente: {iol ? "tu cuenta de IOL y " : ""}ArgentinaDatos (cauciones, FCI de la CNV, plazos fijos, cuentas y billeteras){yields?.updatedAt ? ` · ${new Date(yields.updatedAt).toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}` : ""}.
       </p>
     </Fold>
   );

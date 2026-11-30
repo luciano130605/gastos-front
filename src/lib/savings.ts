@@ -1,4 +1,4 @@
-import type { Contribution, Placement, PlacementKind, TripDetail, Yields } from "./types";
+import type { Contribution, IolRates, Placement, PlacementKind, TripDetail, Yields } from "./types";
 import type { Cur } from "./money";
 
 export const KIND_LABEL: Record<PlacementKind, string> = {
@@ -84,16 +84,27 @@ const fecha = (s: string) => s.split("-").reverse().join("/");
 const bankName = (s: string) => s.replace(/^BANCO (DE LA |DE )?/i, "Banco ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 
 /** Opciones para dejar `monto` desde `desde` hasta `hasta` con las tasas del día, en pesos o en dólares. */
-export function planOptions(monto: number, desde: string, hasta: string, y: Yields | null, cur: Cur, manualTna?: number): PlanOption[] {
+export function planOptions(monto: number, desde: string, hasta: string, y: Yields | null, cur: Cur, manualTna?: number, iol?: IolRates | null): PlanOption[] {
   const days = daysBetween(desde, hasta);
   if (!y || days <= 0 || !(monto > 0)) return [];
   const out: PlanOption[] = [];
   const add = (o: Omit<PlanOption, "days" | "gain" | "currency">, ok = true) =>
     out.push({ ...o, days, currency: cur, gain: ok ? interest(monto, o.tna, days) : 0 });
 
+  const iolCau = (iol?.cauciones ?? []).filter((c) => c.moneda === cur);
+  const iolFci = (iol?.fci ?? []).filter((f) => f.moneda === cur);
+  const nearIol = (list: typeof iolCau) => [...list].sort((a, b) => Math.abs(a.plazo - days) - Math.abs(b.plazo - days))[0];
+  const wallets = (cur === "ARS" ? y.billeteras?.ars : y.billeteras?.usd) ?? [];
+
   if (cur === "ARS") {
+    const ic = nearIol(iolCau);
     const n = near(y.cauciones, days);
-    if (n || manualTna) add({
+    if (ic && !manualTna) add({
+      key: "caucion-plazo", kind: "caucion", where: "IOL", title: `Caución en IOL a ${days} días`, tna: ic.neta,
+      detail: `Tu cuenta IOL: ${ic.tna}% a ${ic.plazo} día${ic.plazo === 1 ? "" : "s"}, neta de comisión (${ic.neta.toFixed(1)}%)`,
+      note: days > 160 ? "Pasa los 120 días hábiles: hay que renovarla en el medio." : "Se coloca una vez y vence el día que elegiste.",
+    });
+    else if (n || manualTna) add({
       key: "caucion-plazo", kind: "caucion", where: "IOL", title: `Caución a ${days} días`, tna: manualTna ?? n!.tna,
       detail: manualTna ? "Con la tasa que pusiste" : `Referencia: plazo de ${n!.plazo} día${n!.plazo === 1 ? "" : "s"} (${fecha(n!.fecha)})`,
       note: days > 160 ? "Pasa los 120 días hábiles: hay que renovarla en el medio." : "Se coloca una vez y vence el día que elegiste.",
@@ -102,18 +113,33 @@ export function planOptions(monto: number, desde: string, hasta: string, y: Yiel
     if (one) add({ key: "caucion-1", kind: "caucion", where: "IOL", title: "Caución a 1 día, renovando", tna: one.tna, detail: `Tasa del ${fecha(one.fecha)}`, note: "La tasa cambia todos los días: puede rendir más o mucho menos." });
     const best = y.fci[0];
     if (best) add({ key: "fci", kind: "fci", where: best.administradora, title: `FCI money market · ${best.nombre}`, tna: best.tna, detail: `TNA estimada 7 días · rescate ${best.liquidacionDias ? "a 24 h" : "inmediato"}`, note: "Sacás la plata cuando quieras. La tasa es variable." });
-    const iol = y.fci.find((f) => /iol|invertironline/i.test(`${f.nombre} ${f.administradora}`) && f !== best);
-    if (iol) add({ key: "fci-iol", kind: "fci", where: "IOL", title: `FCI de IOL · ${iol.nombre}`, tna: iol.tna, detail: "TNA estimada 7 días" });
+    const fi = iolFci[0];
+    if (fi) add({ key: "fci-iol", kind: "fci", where: "IOL", title: `FCI en tu IOL · ${fi.nombre}`, tna: fi.tna, detail: `Tu cuenta IOL · rendimiento del último mes anualizado${fi.rescate ? ` · rescate ${fi.rescate}` : ""}` });
+    else {
+      const iolPub = y.fci.find((f) => /iol|invertironline/i.test(`${f.nombre} ${f.administradora}`) && f !== best);
+      if (iolPub) add({ key: "fci-iol", kind: "fci", where: "IOL", title: `FCI de IOL · ${iolPub.nombre}`, tna: iolPub.tna, detail: "TNA estimada 7 días" });
+    }
+    wallets.slice(0, 2).forEach((w, i) => add({ key: `wallet-ars-${i}`, kind: "cuenta", where: w.entidad, title: `Cuenta remunerada · ${w.entidad}`, tna: w.tna, detail: `Billetera, rendimiento anual informado (${fecha(w.fecha)})`, note: "Liquidez inmediata. La tasa puede tener tope o cambiar." }));
     const pf = y.plazoFijo[0];
     if (pf) add({ key: "pf", kind: "plazo_fijo", where: pf.entidad, title: `Plazo fijo · ${bankName(pf.entidad)}`, tna: pf.tna, detail: "Mejor tasa informada al BCRA", note: days >= 30 ? "La plata queda inmovilizada hasta el vencimiento." : "Necesita 30 días como mínimo: no llega." }, days >= 30);
   } else {
     const u = y.usd ?? { cauciones: [], fci: [], cuentas: [] };
+    const ic = nearIol(iolCau);
     const n = near(u.cauciones, days);
-    if (n) add({ key: "caucion-usd", kind: "caucion", where: "IOL", title: `Caución en dólares a ${days} días`, tna: n.tna, detail: `Referencia: plazo de ${n.plazo} día${n.plazo === 1 ? "" : "s"} (${fecha(n.fecha)})`, note: "Seguís en dólares. Tasas bajas pero sin riesgo de cambio." });
+    if (ic) add({ key: "caucion-usd", kind: "caucion", where: "IOL", title: `Caución en dólares en IOL a ${days} días`, tna: ic.neta, detail: `Tu cuenta IOL: ${ic.tna}% neta de comisión`, note: "Seguís en dólares, sin riesgo de cambio." });
+    else if (n) add({ key: "caucion-usd", kind: "caucion", where: "IOL", title: `Caución en dólares a ${days} días`, tna: n.tna, detail: `Referencia: plazo de ${n.plazo} día${n.plazo === 1 ? "" : "s"} (${fecha(n.fecha)})`, note: "Seguís en dólares. Tasas bajas pero sin riesgo de cambio." });
     const f = u.fci[0];
     if (f) add({ key: "fci-usd", kind: "fci", where: f.administradora, title: `FCI money market USD · ${f.nombre}`, tna: f.tna, detail: "TNA estimada 7 días", note: "Rescate inmediato o a 24 h, en dólares." });
     const c = u.cuentas[0];
     if (c) add({ key: "cuenta-usd", kind: "cuenta", where: c.entidad, title: `Cuenta remunerada USD · ${c.entidad}`, tna: c.tna, detail: c.tope ? `Hasta US$ ${c.tope.toLocaleString("es-AR")}` : "Tasa informada por el banco" });
+    const fi = iolFci[0];
+    if (fi) add({ key: "fci-iol-usd", kind: "fci", where: "IOL", title: `FCI en tu IOL · ${fi.nombre}`, tna: fi.tna, detail: "Tu cuenta IOL · último mes anualizado" });
+    // Stablecoins en billeteras: la mejor de cada una, y Lemon siempre que aparezca
+    const seen = new Set<string>();
+    const picks = wallets.filter((w) => (seen.has(w.entidad) ? false : (seen.add(w.entidad), true)));
+    const lemon = picks.find((w) => /lemon/i.test(w.entidad));
+    [...picks.slice(0, 4), ...(lemon && !picks.slice(0, 4).includes(lemon) ? [lemon] : [])].forEach((w, i) =>
+      add({ key: `wallet-usd-${i}`, kind: "cripto", where: w.entidad, title: `${w.moneda} en ${w.entidad}`, tna: w.tna, detail: `Rendimiento anual informado por la billetera (${fecha(w.fecha)})`, note: "Stablecoin: sin garantía de depósito, con riesgo de plataforma. Las tasas altas suelen tener topes." }));
     if (manualTna) add({ key: "cripto", kind: "cripto", where: "Cripto", title: "Stablecoins (ej. USDC en Morpho)", tna: manualTna, detail: "Con la tasa (APY) que pusiste", note: "Más rendimiento, pero con riesgo de plataforma y de contrato. No tiene garantía." });
   }
   return out.sort((a, b) => b.gain - a.gain);
