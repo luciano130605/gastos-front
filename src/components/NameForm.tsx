@@ -20,7 +20,7 @@ export function NameForm() {
         });
       }}
     >
-      <input className="input" style={{ flex: "1 1 220px", background: "#fff", color: "#14160f", borderColor: "#14160f" }} maxLength={30} required placeholder="Tu nombre" value={name} onChange={(e) => setName(e.target.value)} aria-label="Tu nombre" />
+      <input className="input" style={{ flex: "1 1 220px", background: "#fff", color: "#121019", borderColor: "transparent" }} maxLength={30} required placeholder="Tu nombre" value={name} onChange={(e) => setName(e.target.value)} aria-label="Tu nombre" />
       <button className="btn" disabled={pending}>{pending ? "Guardando…" : "Listo"}</button>
       {err && <p className="err w-full">{err}</p>}
     </form>

@@ -15,6 +15,7 @@ import { Select } from "./Select";
 import { Segmented } from "./Segmented";
 import { ExpenseForm } from "./ExpenseForm";
 import { TripForm } from "./TripForm";
+import { Fold } from "./Fold";
 import { Icon, ICONS, PlaneSolid } from "./Icon";
 import { useToast } from "./Toast";
 import { InvitePanel, copyText } from "./InvitePanel";
@@ -135,8 +136,8 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
         <div className="stub">
           <div className="gauge">
             <svg viewBox="0 0 100 100" aria-hidden="true">
-              <circle cx="50" cy="50" r="42" fill="none" stroke="#14160f22" strokeWidth="10" />
-              <circle cx="50" cy="50" r="42" fill="none" stroke={gaugeRed ? "#d23b2f" : "#14160f"} strokeWidth="10" strokeLinecap="round"
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#ffffff33" strokeWidth="10" />
+              <circle cx="50" cy="50" r="42" fill="none" stroke={gaugeRed ? "#ffb27a" : "#ffffff"} strokeWidth="10" strokeLinecap="round"
                 strokeDasharray={`${(Math.min(100, gaugePct) / 100) * 263.9} 264`} opacity={gaugePct > 0 ? 1 : 0} />
             </svg>
             <div><b>{budgetArs ? `${Math.round(gaugePct)}%` : "—"}</b><small>{tab === "ahorro" ? "juntado" : "del presupuesto"}</small></div>
@@ -166,13 +167,11 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
 
       <div className="cols">
         {/* ---------- categorías ---------- */}
-        <section className="card">
-          <h2>En qué se va la plata</h2>
-          <p className="sub">
+        <Fold id="cats" title="En qué se va la plata" summary={f(spent)} sub={<>
             {!cats.length ? "Cargá el presupuesto o el primer gasto."
               : over ? `${over} categoría${over > 1 ? "s" : ""} pasada${over > 1 ? "s" : ""} de presupuesto.`
               : budgetArs ? "Todo dentro del presupuesto." : `Total gastado: ${f(spent)}.`}
-          </p>
+          </>}>
           {cats.length ? cats.map((c) => {
             const isOver = !!c.budget && c.spent > c.budget;
             const max = Math.max(1, ...cats.map((x) => Math.max(x.spent, x.budget)));
@@ -189,12 +188,10 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
               </div>
             );
           }) : <div className="empty">Nada por acá todavía.</div>}
-        </section>
+        </Fold>
 
         {/* ---------- cuentas ---------- */}
-        <section className="card">
-          <h2>Cuentas entre ustedes</h2>
-          <p className="sub">{n < 2 ? "Invitá a alguien para dividir gastos." : transfers.length ? `${transfers.length} transferencia${transfers.length > 1 ? "s" : ""} y quedan a mano.` : "Están a mano."}</p>
+        <Fold id="debts" title="Cuentas entre ustedes" summary={transfers.length ? `${transfers.length} pend.` : "a mano"} sub={n < 2 ? "Invitá a alguien para dividir gastos." : transfers.length ? `${transfers.length} transferencia${transfers.length > 1 ? "s" : ""} y quedan a mano.` : "Están a mano."}>
           {transfers.map((t) => (
             <div className="tr" key={`${t.fromId}-${t.toId}`}>
               <div className="who">{name(t.fromId)} → {name(t.toId)}<b>{f(t.amount)}</b></div>
@@ -209,18 +206,15 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
               })}
             </div>
           )}
-        </section>
+        </Fold>
       </div>
       </>)}
 
       <div className={tab === "gastos" ? "cols" : "cols one"}>
         {/* ---------- movimientos ---------- */}
         {tab === "gastos" && (
-        <section className="card">
-          <div className="flex flex-wrap items-start justify-between gap-2.5">
-            <div><h2>Movimientos</h2><p className="sub">Gastos y pagos de todos.</p></div>
-            <input className="input" style={{ maxWidth: 200, minHeight: 40 }} type="search" placeholder="Buscar" aria-label="Buscar movimientos" value={q} onChange={(e) => setQ(e.target.value)} />
-          </div>
+        <Fold id="moves" title="Movimientos" sub="Gastos y pagos de todos." summary={`${trip.expenses.length + trip.payments.length}`}>
+          <input className="input" style={{ marginBottom: 6, minHeight: 38 }} type="search" placeholder="Buscar gasto o persona" aria-label="Buscar movimientos" value={q} onChange={(e) => setQ(e.target.value)} />
           {items.length ? items.map(({ k, o }) => k === "p" ? (
             <div className="mv" key={o.id}>
               <span className="ci"><Icon d={ICONS.pay} /></span>
@@ -243,16 +237,14 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
               </div>
             );
           })()) : <div className="empty">{q ? "Sin resultados." : "Todavía no hay gastos. Tocá \"+ Gasto\" para cargar el primero."}</div>}
-        </section>
+        </Fold>
 
         )}
         {/* ---------- viajeros ---------- */}
-        <section className="card">
-          <h2>Viajeros</h2>
-          <p className="sub">Quiénes están en el viaje y a quiénes invitaste.</p>
+        <Fold id="people" title="Viajeros" sub="Quiénes están en el viaje y a quiénes invitaste." summary={`${trip.members.length}`}>
           {trip.members.map((m) => (
             <div className="ph" key={m.id}>
-              <span className="av" style={{ background: "var(--lime)", color: "var(--on)" }}>{m.name[0]?.toUpperCase()}</span>
+              <span className="av">{m.name[0]?.toUpperCase()}</span>
               <div className="grow"><b>{m.name}{m.id === meId ? " (vos)" : ""}</b><p>{m.email}</p></div>
               <span className="badge">{m.role === "OWNER" ? "Organiza" : "Viajero"}</span>
               {isOwner && m.role !== "OWNER" && (
@@ -275,7 +267,7 @@ export function TripView({ trip, meId, rates }: { trip: TripDetail; meId: string
               <button className="btn o sm" style={{ color: "var(--neg)", borderColor: "var(--line)" }} onClick={() => setModal("delete")}>Borrar viaje</button>
             </div>
           )}
-        </section>
+        </Fold>
       </div>
 
       <button className="btn l fab" onClick={() => setModal(tab === "ahorro" ? "contribute" : "expense")}><Icon d={ICONS.plus} /> {tab === "ahorro" ? "Aporte" : "Gasto"}</button>

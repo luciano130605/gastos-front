@@ -19,7 +19,7 @@ export function LoginForm({ next, email: initial }: { next?: string; email?: str
       });
     }}>
       <label className="label" htmlFor="email" style={{ color: "inherit", opacity: 0.7 }}>Tu mail</label>
-      <input id="email" type="email" required autoComplete="email" className="input" placeholder="vos@mail.com" value={email} onChange={(e) => setEmail(e.target.value)} style={{ background: "#fff", color: "#14160f", borderColor: "#14160f" }} />
+      <input id="email" type="email" required autoComplete="email" className="input" placeholder="vos@mail.com" value={email} onChange={(e) => setEmail(e.target.value)} style={{ background: "#fff", color: "#121019", borderColor: "transparent" }} />
       {err && <p className="err">{err}</p>}
       <button className="btn block" style={{ marginTop: 14 }} disabled={pending}>{pending ? "Mandando…" : "Mandame el link"}</button>
     </form>

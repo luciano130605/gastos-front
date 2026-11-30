@@ -7,7 +7,9 @@ export function fmt(ars: number, view: Cur, rate: number): string {
 }
 
 export function fmtIn(amount: number, cur: Cur): string {
-  return `${cur === "USD" ? "US$ " : "$ "}${Math.round(amount).toLocaleString("es-AR")}`;
+  // En dólares mostramos centavos (los intereses en USD suelen ser chicos).
+  const v = cur === "USD" ? amount.toLocaleString("es-AR", { maximumFractionDigits: 2 }) : Math.round(amount).toLocaleString("es-AR");
+  return `${cur === "USD" ? "US$ " : "$ "}${v}`;
 }
 
 export const ym = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;

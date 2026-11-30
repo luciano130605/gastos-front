@@ -5,6 +5,7 @@ import type { InvitePreview } from "@/lib/types";
 import { shortDate } from "@/lib/money";
 import { Brand } from "@/components/Brand";
 import { AcceptButton } from "@/components/AcceptButton";
+import { InviteLogin } from "@/components/InviteLogin";
 
 export const dynamic = "force-dynamic";
 
@@ -41,10 +42,7 @@ export default async function Invitacion({ params }: { params: Promise<{ token: 
                 <AcceptButton token={token} />
               </>
             ) : (
-              <>
-                <p style={{ margin: 0, fontWeight: 600 }}>Entrá con tu mail para sumarte</p>
-                <Link className="btn block" href={`/login?next=${encodeURIComponent(`/invitacion/${token}`)}${inv.email ? `&email=${encodeURIComponent(inv.email)}` : ""}`}>Entrar y sumarme</Link>
-              </>
+              <InviteLogin token={token} email={inv.email} />
             )}
           </div>
         </section>

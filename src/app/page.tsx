@@ -17,7 +17,7 @@ export default async function Landing() {
         <p>Armen el presupuesto por categoría, carguen los gastos en pesos o dólares y la app les dice quién le debe a quién.</p>
         <div className="flex flex-wrap gap-2.5">
           <Link href="/login" className="btn" style={{ minHeight: 54, padding: "0 26px" }}>Crear un viaje</Link>
-          <Link href="/login?next=/viajes%3Funirme%3D1" className="btn o" style={{ minHeight: 54, padding: "0 26px", borderColor: "var(--on)", color: "var(--on)" }}>
+          <Link href="/login?next=/viajes%3Funirme%3D1" className="btn o" style={{ minHeight: 54, padding: "0 26px", borderColor: "var(--acc-ink)", color: "var(--acc-ink)" }}>
             <Icon d={ICONS.key} /> Tengo un código
           </Link>
         </div>
